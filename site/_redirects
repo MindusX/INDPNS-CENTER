@@ -1,0 +1,3 @@
+/platforms /products 301
+/platforms/* /products/:splat 301
+/quote /contact 301
