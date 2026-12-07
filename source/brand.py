@@ -6,7 +6,24 @@ from fontTools.varLib import instancer
 from fontTools.pens.svgPathPen import SVGPathPen
 from art import *
 
+from PIL import Image
 ROOT = pathlib.Path(__file__).parent / "static" / "assets"
+import base64, io
+SRC = pathlib.Path(__file__).parent / "brand-src" / "indpns-logo-source.webp"
+
+def build_mark():
+    """Official INDPNS symbol: crops the supplied transparent image to its content and centres it on a square canvas."""
+    im = Image.open(SRC).convert("RGBA")  # the supplied file is already transparent
+    im = im.crop(im.getchannel("A").point(lambda v: 255 if v > 8 else 0).getbbox())
+    side = max(im.size); pad = int(side * 0.02); side += pad * 2
+    sq = Image.new("RGBA", (side, side), (0, 0, 0, 0)); sq.paste(im, ((side - im.width) // 2, (side - im.height) // 2))
+    return sq.resize((1024, 1024), Image.LANCZOS)
+
+_MARK = build_mark()
+def mark_uri(px=256):
+    b = io.BytesIO(); _MARK.resize((px, px), Image.LANCZOS).save(b, "PNG", optimize=True)
+    return "data:image/png;base64," + base64.b64encode(b.getvalue()).decode()
+
 FONT = "/usr/share/fonts/truetype/google-fonts/ofl/gelasio/Gelasio[wght].ttf"
 
 def wordmark(text="INDPNS", size=46, track=3):
@@ -22,19 +39,19 @@ def wordmark(text="INDPNS", size=46, track=3):
 
 def logo_svg(text_color="#2A1FA8", bars=None, pad=4):
     wm, w, cap = wordmark()
-    mark = 54; gap = 14
-    ty = 6 + (52 + cap) / 2          # baseline so the wordmark is centred on the mark
+    mark = 60; gap = 12
+    ty = 2 + (60 + cap) / 2          # baseline so the wordmark is centred on the mark
     W = mark + gap + w + pad * 2
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W:.0f} 64" width="{W*0.9:.0f}" height="58" role="img" aria-label="INDPNS">'
-            f'<g transform="translate({pad},0)">{mark_bars(bars)}</g>'
+            f'<image href="{mark_uri(256)}" x="{pad}" y="2" width="60" height="60"/>'
             f'<g transform="translate({pad+mark+gap+2},{ty:.1f})" fill="{text_color}">{wm}</g></svg>')
 
 def mark_svg(bars=None):
-    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="INDPNS">{mark_bars(bars)}</svg>'
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="INDPNS"><image href="{mark_uri(512)}" width="64" height="64"/></svg>'
 
 def app_icon_svg():
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"><rect width="64" height="64" rx="15" fill="#171447"/>'
-            f'<g transform="translate(32 32) scale(.8) translate(-32 -32)">{mark_bars()}</g></svg>')
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"><rect width="64" height="64" rx="15" fill="#FFFFFF"/>'
+            f'<image href="{mark_uri(512)}" x="7" y="7" width="50" height="50"/></svg>')
 
 def png(svg, path, w, h=None, bg=None, scale=2):
     from playwright.sync_api import sync_playwright
@@ -46,13 +63,13 @@ def png(svg, path, w, h=None, bg=None, scale=2):
 
 if __name__ == "__main__":
     for d in ("brand", "icons", "images"): (ROOT / d).mkdir(parents=True, exist_ok=True)
-    logo = logo_svg(); white = logo_svg("#FFFFFF")
-    (ROOT/"brand/indpns-logo.svg").write_text(logo); (ROOT/"brand/indpns-logo-white.svg").write_text(white)
+    logo = logo_svg()
+    (ROOT/"brand/indpns-logo.svg").write_text(logo)
+    _MARK.save(ROOT/"brand/indpns-mark.png"); _MARK.save(ROOT/"brand/indpns-mark.webp", quality=95)
     (ROOT/"brand/indpns-mark.svg").write_text(mark_svg()); (ROOT/"icons/logo-mark.svg").write_text(mark_svg())
     (ROOT/"icons/favicon.svg").write_text(app_icon_svg()); (ROOT/"brand/indpns-app-icon.svg").write_text(app_icon_svg())
     png(logo, ROOT/"brand/indpns-logo.png", 640, 200)
-    png(white, ROOT/"brand/indpns-logo-white.png", 640, 200)
-    png(mark_svg(), ROOT/"brand/indpns-mark-512.png", 256)
+    _MARK.resize((512,512), Image.LANCZOS).save(ROOT/"brand/indpns-mark-512.png")
     png(app_icon_svg(), ROOT/"brand/indpns-app-icon-512.png", 256)
     png(app_icon_svg(), ROOT/"icons/apple-touch-icon.png", 90, 90, scale=2)
     from PIL import Image

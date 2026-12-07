@@ -66,7 +66,7 @@ def header(cur):
               f'<h2 data-i18n="{key(("Language", "Langue", "Idioma"))}">Language</h2>{langs()}</div>')
     return f'''<a class="skip" href="#main" data-i18n="{key(("Skip to content", "Aller au contenu", "Ir al contenido"))}">Skip to content</a>
 <header class="header"><div class="wrap bar">{logo()}{nav}{langs("lang lang-d")}
-{el("a", TOUCH, 'class="btn btn-primary" href="/contact"')}
+{el("a", ("Get in touch", "Contact", "Contacto"), 'class="btn btn-primary" href="/contact"')}
 <button type="button" class="burger" aria-expanded="false" aria-controls="drawer" {at("aria-label", ("Menu", "Menu", "Menú"))}><i></i><i></i></button>
 </div></header>
 {drawer}'''

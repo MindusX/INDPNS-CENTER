@@ -15,14 +15,17 @@
   form.addEventListener("focusin", function () { awake = false; wake(); }, { once: true });
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   function payload() {
-    var o = {};
-    ["name", "email", "company", "country", "service", "description"].forEach(function (n) {
-      var el = form.elements[n];
-      o[n] = el.tagName === "SELECT" && el.selectedOptions.length ? el.selectedOptions[0].textContent.trim() : el.value.trim();
-    });
-    o.phone = ""; o.method_pref = "email"; o.budget = ""; o.timeline = ""; o.source = "indpns.com";
-    o.consent = form.consent.checked; o.website = ""; o.lang = (document.documentElement.lang || "en").slice(0, 2); o.page = location.pathname;
-    return o;
+    /* Same contract as the Studio INDPNS contact endpoint: name, email, country, phone, method_pref, service, budget, timeline, description, consent, website, lang, page.
+       The topic and company are written at the top of the description, so the Studio inbox shows where the message comes from. */
+    function val(n) { return form.elements[n].value.trim(); }
+    var topic = form.service.selectedOptions.length ? form.service.selectedOptions[0].textContent.trim() : "";
+    var head = "[indpns.com] Topic: " + topic + (val("company") ? " | Company: " + val("company") : "");
+    return {
+      name: val("name"), email: val("email"), country: val("country"), phone: "", method_pref: "Email",
+      service: "Something else", budget: "Not sure yet", timeline: "Flexible",
+      description: (head + "\n\n" + val("description")).slice(0, 3000),
+      consent: form.consent.checked, website: "", lang: (document.documentElement.lang || "en").slice(0, 2), page: location.pathname
+    };
   }
   /* One automatic retry on network errors and 5xx (backend waking up). 4xx answers are final. */
   function send(body, retry) {

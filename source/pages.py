@@ -3,6 +3,27 @@ ORG = {"@context": "https://schema.org", "@type": "Organization", "name": "INDPN
        "description": TAGLINE[0], "subOrganization": [{"@type": "Organization", "name": p["name"], "url": p["url"]} for p in PR]}
 
 # ================= HOME =================
+
+def prow(p, i, tag="h3"):
+    soon = (el("h4", ("In preparation", "En préparation", "En preparación")) + ticks(p["soon"], "ticks soon")) if p["soon"] else ""
+    return f'''<article class="rowp c-{p["slug"]}{" flip" if i % 2 else ""}" id="{p["slug"]}"><div class="art">{iso(p["kind"])}</div><div>{status(p)}
+<p class="eyebrow">{p["pre"]}</p><{tag} class="rn">{p["short"]}</{tag}>{el("p", p["tag"], 'class="lead"')}{el("p", p["desc"])}
+{el("h4", ("Available now", "Disponible", "Disponible"))}{ticks(p["live"])}{soon}
+<div class="actions"><a class="btn btn-primary" href="/products/{p["slug"]}">{T(("Learn more", "En savoir plus", "Saber más"))}</a>{el("a", VISIT(p), f'class="btn btn-line" href="{p["url"]}" rel="noopener" target="_blank"')}</div></div></article>'''
+
+steps_data = [("forge", ("Create", "Créer", "Crear"), ("Start with an idea. Build it with the Mindus Forge AI assistant, or have Studio INDPNS engineer it for you.", "Partez d’une idée. Construisez-la avec l’assistant IA de Mindus Forge, ou confiez-la à Studio INDPNS.", "Parta de una idea. Constrúyala con el asistente de IA de Mindus Forge o encárguela a Studio INDPNS.")),
+ ("market", ("Sell", "Vendre", "Vender"), ("List your digital products and software on INDPNS Market and follow sales, revenue and payouts.", "Publiez vos produits numériques et logiciels sur INDPNS Market et suivez ventes, revenus et reversements.", "Publique sus productos digitales y software en INDPNS Market y siga ventas, ingresos y pagos.")),
+ ("cloud", ("Host", "Héberger", "Alojar"), ("Organise projects and resources in INDPNS Cloud, whose services are added step by step.", "Organisez projets et ressources dans INDPNS Cloud, dont les services arrivent étape par étape.", "Organice proyectos y recursos en INDPNS Cloud, cuyos servicios se añaden paso a paso.")),
+ ("pay", ("Get paid", "Être payé", "Cobrar"), ("Take payments with INDPNS Pay, starting in the sandbox with a first test payment.", "Encaissez avec INDPNS Pay, en commençant dans la sandbox par un premier paiement de test.", "Cobre con INDPNS Pay, empezando en la sandbox con un primer pago de prueba."))]
+steps = "".join(f'<li class="c-{sl}"><span class="n">{i + 1}</span>{el("h3", a)}{el("p", b)}</li>' for i, (sl, a, b) in enumerate(steps_data))
+facts = "".join(f'<li><b>{n}</b>{el("span", t)}</li>' for n, t in (("5", ("platforms", "plateformes", "plateformas")), ("3", ("languages: English, French, Spanish", "langues : français, anglais, espagnol", "idiomas: español, inglés, francés")), ("1", ("connected ecosystem", "écosystème connecté", "ecosistema conectado"))))
+def qa2(i, q, a, open_=False):
+    return f'<div class="qa"><h3><button type="button" data-acc{" data-open" if open_ else ""} aria-expanded="false" aria-controls="{i}">{T(q)}</button></h3><div class="panel" id="{i}">{el("p", a)}</div></div>'
+faq = (qa2("q1", ("What is INDPNS?", "Qu’est-ce qu’INDPNS ?", "¿Qué es INDPNS?"), TAGLINE, True)
+ + qa2("q2", ("Are all the platforms available today?", "Toutes les plateformes sont-elles disponibles aujourd’hui ?", "¿Están todas las plataformas disponibles hoy?"), ("Each product shows its real stage: Studio and Market are online, Pay has an open sandbox, Cloud is an early version and Forge is in active development. The product websites are the reference.", "Chaque produit indique son stade réel : Studio et Market sont en ligne, Pay a une sandbox ouverte, Cloud est une première version et Forge est en développement actif. Les sites des produits font foi.", "Cada producto muestra su etapa real: Studio y Market están en línea, Pay tiene una sandbox abierta, Cloud es una versión inicial y Forge está en desarrollo activo. Los sitios de los productos son la referencia."))
+ + qa2("q3", ("Can I use one platform without the others?", "Puis-je utiliser une plateforme sans les autres ?", "¿Puedo usar una plataforma sin las demás?"), ("Yes. Every platform stands on its own and is designed to fit with the others when you need more.", "Oui. Chaque plateforme fonctionne seule et s’emboîte avec les autres quand vous avez besoin de plus.", "Sí. Cada plataforma funciona por sí sola y encaja con las demás cuando necesita más."))
+ + qa2("q4", ("How do I start a custom project?", "Comment lancer un projet sur mesure ?", "¿Cómo empiezo un proyecto a medida?"), ("Send a message through the contact page. We reply with questions or a written proposal before any work starts.", "Envoyez un message depuis la page contact. Nous répondons par des questions ou une proposition écrite avant tout travail.", "Envíe un mensaje desde la página de contacto. Respondemos con preguntas o una propuesta escrita antes de empezar.")))
+
 pill = f'<a class="pill" href="/products/forge"><span class="ink" data-i18n="{key(("Meet Mindus Forge, our AI software builder", "Découvrez Mindus Forge, notre créateur de logiciels IA", "Conozca Mindus Forge, nuestro creador de software con IA"))}">Meet Mindus Forge, our AI software builder</span>{T(("Learn more", "En savoir plus", "Saber más"))}</a>'
 partners = "".join(f'<li><a href="/products/{p["slug"]}" class="c-{p["slug"]}">{mark(p)}<span>{p["short"]}</span></a></li>' for p in PR)
 
@@ -30,11 +51,14 @@ body = f'''<section class="hero"><div class="wrap">{pill}
 {el("button", TOUCH, 'type="submit" class="btn btn-primary"')}</form>
 <div class="partners"><ul {at("aria-label", ("The five INDPNS platforms", "Les cinq plateformes INDPNS", "Las cinco plataformas de INDPNS"))}>{partners}</ul></div></div></section>
 <section class="tabs-sec"><div class="wrap"><div class="tablist" role="tablist" data-tabs {at("aria-label", ("INDPNS platforms", "Plateformes INDPNS", "Plataformas de INDPNS"))}>{tabs}</div>{panels}</div></section>
+<section class="sec facts-sec"><div class="wrap"><ul class="facts">{facts}</ul></div></section>
 <section class="sec"><div class="wrap">{H("h2", ("Platforms designed to help you build, sell and grow", "Des plateformes pensées pour créer, vendre et grandir", "Plataformas pensadas para crear, vender y crecer"), ("— whatever your stage", "— quel que soit votre stade", "— sea cual sea su etapa"), 'class="head"')}
-<div class="prods five">{cards}</div></div></section>
+{"".join(prow(p, i) for i, p in enumerate(PR))}</div></section>
+<section class="sec steps-sec"><div class="wrap">{H("h2", ("From first idea to paid invoice", "De la première idée à la première vente", "De la primera idea al primer cobro"), ("— in four steps", "— en quatre étapes", "— en cuatro pasos"), 'class="head"')}<ol class="steps">{steps}</ol></div></section>
 <section class="sec"><div class="wrap center"><div class="head center">{el("p", ("Technology is changing fast, and so should the tools behind a business. INDPNS is built around teams that would rather ship than wait.", "La technologie évolue vite, et les outils d’une entreprise doivent suivre. INDPNS s’adresse aux équipes qui préfèrent livrer plutôt qu’attendre.", "La tecnología cambia rápido y las herramientas de un negocio también deben hacerlo. INDPNS se dirige a equipos que prefieren entregar a esperar."), 'class="lead"')}
 <h3>{T(("We’ve designed INDPNS to:", "Nous avons conçu INDPNS pour :", "Hemos diseñado INDPNS para:"))}</h3></div>
 <ul class="tint">{tint}</ul><p class="sticky-note"><a class="more" href="/about">{T(("Read our story", "Lire notre histoire", "Leer nuestra historia"))}</a></p></div></section>
+<section class="sec"><div class="wrap"><div class="faq">{H("h2", ("Questions, answered", "Vos questions, nos réponses", "Sus preguntas, respondidas"), None, 'class="head"')}{faq}</div></div></section>
 {closer()}'''
 write("index", ("INDPNS | Platforms to create, sell, host and get paid online", "INDPNS | Des plateformes pour créer, vendre, héberger et être payé en ligne", "INDPNS | Plataformas para crear, vender, alojar y cobrar en línea"),
  ("INDPNS builds five connected platforms: Mindus Forge, INDPNS Market, Studio INDPNS, INDPNS Cloud and INDPNS Pay.",
@@ -46,10 +70,7 @@ write("index", ("INDPNS | Platforms to create, sell, host and get paid online", 
 def inner(slug, h1, lead, content, desc, ld=(), cta=True, cur=None, scripts=()):
     write(slug, LABEL[slug], desc, page_hero(h1, lead, [(LABEL[slug], None)]) + content + (closer() if cta else ""), cur=cur or slug, scripts=scripts, ld=[crumbs_ld([(LABEL[slug][0], "/" + slug)]), *ld])
 
-rows = ""
-for i, p in enumerate(PR):
-    rows += f'''<article class="rowp c-{p["slug"]}{" flip" if i % 2 else ""}" id="{p["slug"]}"><div class="art">{iso(p["kind"])}</div><div>{status(p)}<br><br><h2>{p["name"]}</h2>{el("p", p["tag"], 'class="lead"')}{el("p", p["desc"])}
-<div class="actions"><a class="btn btn-primary" href="/products/{p["slug"]}">{T(("Learn more", "En savoir plus", "Saber más"))}</a>{el("a", VISIT(p), f'class="btn btn-line" href="{p["url"]}" rel="noopener" target="_blank"')}</div></div></article>'''
+rows = "".join(prow(p, i, "h2") for i, p in enumerate(PR))
 inner("products", ("Five platforms. One ecosystem.", "Cinq plateformes. Un écosystème.", "Cinco plataformas. Un ecosistema."),
  ("Each INDPNS platform does one job and works on its own. Together they cover the road from an idea to a business that sells and gets paid.",
   "Chaque plateforme INDPNS remplit une mission et fonctionne seule. Ensemble, elles couvrent la route de l’idée à l’entreprise qui vend et encaisse.",
@@ -113,7 +134,7 @@ form = f'''<form id="contact-form" novalidate>
 {field("f-company", ("Company (optional)", "Entreprise (facultatif)", "Empresa (opcional)"), inp("f-company", "company", req=False, ac="organization"))}
 {field("f-country", ("Country", "Pays", "País"), inp("f-country", "country", ac="country-name"))}
 {field("f-topic", ("What is it about?", "Quel est le sujet ?", "¿De qué se trata?"), sel, True)}
-{field("f-desc", ("Your message", "Votre message", "Su mensaje"), '<textarea id="f-desc" name="description" required maxlength="3000" aria-describedby="f-desc-hint f-desc-err"></textarea>', True, ("Tell us what you need and what you already have. At least 30 characters.", "Dites-nous ce dont vous avez besoin et ce que vous avez déjà. 30 caractères minimum.", "Cuéntenos qué necesita y qué tiene ya. Mínimo 30 caracteres."))}
+{field("f-desc", ("Your message", "Votre message", "Su mensaje"), '<textarea id="f-desc" name="description" required maxlength="2800" aria-describedby="f-desc-hint f-desc-err"></textarea>', True, ("Tell us what you need and what you already have. At least 30 characters.", "Dites-nous ce dont vous avez besoin et ce que vous avez déjà. 30 caractères minimum.", "Cuéntenos qué necesita y qué tiene ya. Mínimo 30 caracteres."))}
 <div class="field full"><div class="consent"><input id="f-consent" name="consent" type="checkbox" required value="yes" aria-describedby="f-consent-err"><label for="f-consent">{T(("I agree that my details are used to answer this request. See the Privacy Policy.", "J’accepte que mes données servent à répondre à cette demande. Voir la politique de confidentialité.", "Acepto que mis datos se usen para responder a esta solicitud. Vea la política de privacidad."))}</label></div><p class="err" id="f-consent-err"></p></div>
 <div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
 <div class="full">{el("button", ("Send message", "Envoyer le message", "Enviar mensaje"), 'type="submit" class="btn btn-primary"')}</div>
