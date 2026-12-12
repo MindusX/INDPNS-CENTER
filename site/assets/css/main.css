@@ -275,3 +275,12 @@ h1{font-size:clamp(2.3rem,1.15rem + 5.6vw,5.6rem);letter-spacing:-.035em;line-he
 .tint li{border-radius:0 10px 10px 0;border-left:3px solid var(--indigo)}
 .tint li:nth-child(2){border-color:var(--orange)}.tint li:nth-child(3){border-color:var(--green)}.tint li:nth-child(4){border-color:var(--sky)}
 @media (max-width:420px){.bar .btn{padding:9px 14px;font-size:.95rem}}
+
+/* Social links (footer) */
+.footer .social{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:10px}
+.footer .social a{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--white);color:var(--mute);display:inline-flex;align-items:center;justify-content:center;transition:color .15s,border-color .15s,transform .15s}
+.footer .social a:hover{color:var(--ink);border-color:#C9C7E0;transform:translateY(-2px)}
+.footer .social a:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.footer .social svg{width:18px;height:18px;display:block}
+@media (prefers-reduced-motion:reduce){.footer .social a{transition:none}.footer .social a:hover{transform:none}}
+.footer .f-top{margin-bottom:16px}

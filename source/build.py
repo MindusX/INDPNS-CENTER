@@ -72,17 +72,8 @@ def header(cur):
 {drawer}'''
 
 def footer():
-    def col(title, items):
-        return "<div>" + el("h2", title) + "<ul>" + "".join(f"<li>{x}</li>" for x in items) + "</ul></div>"
-    plats = [f'<a href="/products/{p["slug"]}">{p["name"]}</a>' for p in PR]
-    sites = [f'<a href="{p["url"]}" rel="noopener" target="_blank">{p["host"]}</a>' for p in PR]
-    comp = [el("a", LABEL[s], f'href="/{s}"') for s in ("about", "contact")] + ['<a hidden data-email="show">Email</a>', '<a hidden data-whatsapp rel="noopener" target="_blank">WhatsApp</a>']
-    leg = [el("a", LABEL[s], f'href="/{s}"') for s in ("privacy", "legal", "terms")]
-    social = "".join(f'<a hidden data-social="{k}" rel="noopener" target="_blank" aria-label="{n}">{ab}</a>' for k, n, ab in (("x", "X", "X"), ("linkedin", "LinkedIn", "in"), ("github", "GitHub", "GH"), ("facebook", "Facebook", "f")))
-    return f'''<footer class="footer"><div class="wrap"><div class="f-top">{logo("logo")}<div class="social" data-social-group hidden>{social}</div></div>
-{el("p", TAGLINE, 'class="f-note"')}
-<div class="f-cols">{col(PLAT, plats)}{col(("Company", "Entreprise", "Empresa"), comp)}{col(("Legal", "Informations légales", "Legal"), leg)}{col(("Our websites", "Nos sites", "Nuestros sitios"), sites)}</div>
-<div class="legal-line"><span>© <span data-year>2026</span> INDPNS</span><a href="https://indpns.com/">indpns.com</a></div></div></footer>'''
+    # Footer unique : son contenu vit dans static/assets/js/footer.js (injecte par toutes les pages)
+    return '<div id="site-footer"></div>'
 
 def closer(title=("Let’s build what comes next.", "Construisons la suite.", "Construyamos lo que viene."),
            text=("Talk to the INDPNS team about any of our platforms, or start a custom project with Studio.",
@@ -104,7 +95,7 @@ def write(path, title, desc, body, cur="", scripts=(), ld=(), noindex=False):
     url = BASE + ("/" if path == "index" else "/" + path)
     full = tuple((x + " | INDPNS") if path != "index" else x for x in title)
     lds = "".join(f'<script type="application/ld+json">{json.dumps(d, ensure_ascii=False)}</script>' for d in ld)
-    js = "".join(f'<script src="/assets/js/{n}.js" defer></script>' for n in ("config", "translations", "main", "navigation", "interactions", *scripts))
+    js = "".join(f'<script src="/assets/js/{n}.js" defer></script>' for n in ("config", "footer", "translations", "main", "navigation", "interactions", *scripts))
     robots = '<meta name="robots" content="noindex">' if noindex else f'<link rel="canonical" href="{url}">'
     doc = f'''<!doctype html>
 <html lang="en">
